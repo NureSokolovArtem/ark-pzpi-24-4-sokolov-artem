@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Стенд IoT-вузлів</title>
+    <link rel="stylesheet" href="/stand/assets/style.css">
+    <script src="/stand/assets/app.js" defer></script>
+</head>
+<body>
+<header class="top">
+    <div class="shell top-content">
+        <div><p class="eyebrow">Лабораторна робота № 4</p><h1>Стенд IoT-вузлів</h1></div>
+        <a class="api-link" href="/docs" target="_blank" rel="noopener">Відкрити Swagger ↗</a>
+    </div>
+</header>
+<main class="shell">
+    <section class="run-card" aria-labelledby="run-title">
+        <div class="run-header">
+            <div><h2 id="run-title">Навчальний прогін</h2><p id="run-description">Очікується запуск</p></div>
+            <form id="start-form">
+                <label for="timeout">Дедлайн</label>
+                <select id="timeout">
+                    <option value="90">90 с</option>
+                    <option value="30">30 с</option>
+                    <option value="15">15 с</option>
+                </select>
+                <button class="primary" id="start">Запустити прогін</button>
+            </form>
+        </div>
+        <div class="metrics" aria-label="Підсумок прогону">
+            <div><span>Отримали</span><strong id="received">–</strong></div>
+            <div><span>Підтвердили</span><strong id="confirmed">–</strong></div>
+            <div><span>Запізнілі події</span><strong id="late">–</strong></div>
+            <div><span>До дедлайну</span><strong id="remaining">–</strong></div>
+        </div>
+    </section>
+    <p id="message" class="notice" role="status" aria-live="polite"></p>
+    <div id="nodes" class="nodes"></div>
+</main>
+
+<template id="node-template">
+    <section class="node-card">
+        <header class="node-header">
+            <div class="node-name"><span class="node-mark" aria-hidden="true"></span><div>
+                <h2 data-view="title"></h2><p data-view="identity"></p>
+            </div></div>
+            <span class="badge" data-view="network"></span>
+        </header>
+        <div class="signal">
+            <span class="led" data-view="led" role="img" aria-label="Індикатор стану"></span>
+            <div><strong data-view="signal-title">Очікує повідомлення</strong><p data-view="signal-text"></p></div>
+        </div>
+        <div class="buttons main-buttons">
+            <button class="primary" data-cmd="confirm" type="button">Підтвердити</button>
+            <button data-cmd="link" type="button">Вимкнути зв’язок</button>
+            <button data-cmd="restart" type="button">Перезапустити</button>
+        </div>
+        <section class="inset">
+            <h3>Температура</h3>
+            <form data-form="sample">
+                <label data-label="temp">Показання, °C</label>
+                <input data-input="temp" type="number" min="-40" max="125" step="0.1" value="20" required>
+                <button>Додати</button>
+            </form>
+            <p class="readings"><span data-view="samples">Показань: 0</span><strong data-view="average">Середнє: –</strong></p>
+        </section>
+        <section class="inset">
+            <h3>Інтервал обміну</h3>
+            <form data-form="interval">
+                <label data-label="interval">Секунди</label>
+                <input data-input="interval" type="number" min="1" max="60" step="1" value="4" required>
+                <button>Зберегти</button>
+                <button type="button" data-cmd="reset_interval">Типові</button>
+            </form>
+            <p data-view="interval"></p>
+        </section>
+        <section class="queue">
+            <h3>Черга <span data-view="queue">0/8</span></h3>
+            <p data-view="queue-details">Черга порожня</p>
+            <p data-view="loss"></p>
+            <div class="ack">
+                <p data-view="ack">Сервер ще не підтвердив подій.</p>
+                <button type="button" data-cmd="replay">Повторити останню подію</button>
+            </div>
+            <p class="replay" data-view="replay"></p>
+            <details>
+                <summary>Журнал вузла</summary>
+                <ul data-view="log"></ul>
+            </details>
+        </section>
+    </section>
+</template>
+</body>
+</html>
