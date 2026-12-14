@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Стенд цивільних сповіщувачів</title>
+  <link rel="stylesheet" href="/demo/assets/site.css">
+  <script src="/demo/assets/app.js" type="module"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap heading">
+      <div><p class="eyebrow">ЛР № 5 · Розгортання системи</p><h1>Стенд цивільних сповіщувачів</h1></div>
+      <a href="/docs">Swagger</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <ul id="health" aria-label="Стан розгортання">
+      <li>PostgreSQL <strong id="database">Перевірка…</strong></li>
+      <li>FastAPI <strong id="backend">Перевірка…</strong></li>
+      <li>Вузол А <strong id="health-A">Перевірка…</strong></li>
+      <li>Вузол Б <strong id="health-B">Перевірка…</strong></li>
+    </ul>
+    <nav aria-label="Розділи стенда">
+      <button type="button" data-section="stand" aria-pressed="true">Прогін</button>
+      <button type="button" data-section="archive" aria-pressed="false">Архів</button>
+      <button type="button" data-section="admin" aria-pressed="false">Адміністрування</button>
+    </nav>
+    <p id="notice" role="status"></p>
+    <section id="stand" aria-labelledby="stand-title">
+      <article>
+        <div class="title-row"><h2 id="stand-title">Навчальний прогін</h2><a href="/stand/">Панель вузлів ЛР № 4</a></div>
+        <form id="run-form" class="form-line">
+          <label class="grow">Версія сценарію <select id="version" required></select></label>
+          <label>Дедлайн <select id="timeout"><option value="90">90 с</option><option value="30">30 с</option><option value="180">180 с</option></select></label>
+          <button type="submit" id="launch">Запустити прогін</button>
+        </form>
+        <p class="run-text" id="run-status">Очікується запуск</p>
+        <dl class="metrics">
+          <div><dt>Отримали</dt><dd id="received">-</dd></div>
+          <div><dt>Підтвердили</dt><dd id="confirmed">-</dd></div>
+          <div><dt>Запізнілі події</dt><dd id="late">-</dd></div>
+          <div><dt>До дедлайну</dt><dd id="countdown">-</dd></div>
+        </dl>
+      </article>
+      <div id="nodes" class="two-grid"></div>
+      <article id="pair-card" class="pair" hidden>
+        <div><h2>Прив’язка вузла за QR-кодом</h2><p id="pair-detail"></p><a id="mobile-url" target="_blank" rel="noopener">Відкрити мобільний режим</a></div>
+        <img id="qr" alt="QR-код тимчасової прив’язки" width="156" height="156">
+      </article>
+    </section>
+    <section id="archive" hidden aria-labelledby="archive-title">
+      <article>
+        <h2 id="archive-title">Архів прогонів</h2>
+        <form class="form-line" id="archive-form">
+          <label>Результат <select id="reason"><option value="">Усі</option><option value="criteria_met">За критерієм</option><option value="timeout">За таймаутом</option></select></label>
+          <button type="submit">Оновити список</button>
+        </form>
+        <div class="table-wrap"><table><thead><tr><th scope="col">Прогін</th><th scope="col">Час запуску</th><th scope="col">Результат</th></tr></thead><tbody id="runs-list"></tbody></table></div>
+      </article>
+      <article id="archive-detail" hidden>
+        <div class="title-row"><h2 id="archive-run"></h2><a id="csv">Завантажити CSV</a></div>
+        <p id="archive-metrics"></p>
+        <ul id="findings"></ul>
+        <div class="table-wrap"><table><thead><tr><th scope="col">Вузол</th><th scope="col">Подія</th><th scope="col">Час вузла</th><th scope="col">Час приймання</th><th scope="col">Ознака</th></tr></thead><tbody id="events"></tbody></table></div>
+      </article>
+    </section>
+    <section id="admin" hidden aria-labelledby="admin-title">
+      <div class="two-grid">
+        <article>
+          <h2 id="admin-title">Доступ до налаштувань</h2>
+          <form id="role-form" class="v-form">
+            <label>Демонстраційний користувач <select id="role"><option value="operator">Оператор</option><option value="admin">Адміністратор</option></select></label>
+            <label>Вузол <select id="admin-node"><option value="B">Вузол Б</option><option value="A">Вузол А</option></select></label>
+            <label>Інтервал обміну, с <input id="admin-seconds" type="number" min="1" max="60" value="8" required></label>
+            <button type="submit">Зберегти налаштування</button>
+          </form>
+          <p class="result" id="role-result" role="status">Результат запиту з’явиться тут.</p>
+        </article>
+        <article>
+          <h2>Версії сценарію</h2>
+          <form id="scenario-form" class="v-form">
+            <label>Назва <input id="scenario-title" value="Перевірка стійкості мережі" maxlength="120" required></label>
+            <label>Навчальне повідомлення <textarea id="scenario-message" rows="2" maxlength="2000" required>Навчальне сповіщення. Підтвердьте отримання.</textarea></label>
+            <label>Типовий дедлайн, с <input id="scenario-duration" type="number" min="8" max="180" value="90" required></label>
+            <button type="submit">Зберегти нову версію</button>
+          </form>
+        </article>
+      </div>
+      <article>
+        <div class="title-row"><h2>Журнал дій</h2><button id="audit-refresh">Оновити журнал</button></div>
+        <div class="table-wrap"><table><thead><tr><th scope="col">Час</th><th scope="col">Роль</th><th scope="col">Дія</th><th scope="col">Запис</th></tr></thead><tbody id="audit-list"></tbody></table></div>
+      </article>
+    </section>
+  </main>
+  <template id="node-template">
+    <article class="node">
+      <div class="title-row"><h2 data-node="title"></h2><strong class="badge" data-node="online"></strong></div>
+      <p class="node-status" data-node="delivery"></p>
+      <p class="message" data-node="message"></p>
+      <div class="buttons">
+        <button data-action="confirm">Підтвердити</button><button data-action="link"></button>
+        <button data-action="pair">QR-прив’язка</button>
+      </div>
+      <div class="queue">
+        <strong data-node="queue"></strong><p class="small" data-node="uuid"></p>
+        <p class="small" data-node="ack"></p><p class="small" data-node="replayed"></p>
+      </div>
+      <form class="form-line" data-form="interval">
+        <label>Інтервал, с <input type="number" min="1" max="60" required></label>
+        <button type="submit">Зберегти</button><button type="button" data-action="reset_interval">Типові</button>
+      </form>
+      <p class="small" data-node="interval"></p>
+      <div class="buttons"><button data-action="restart">Перезапустити</button><button data-action="replay">Повторити подію</button></div>
+    </article>
+  </template>
+</body>
+</html>

@@ -1,0 +1,73 @@
+:root {
+  color-scheme: light;
+  --ink: #1b2e34;
+  --muted: #4e6669;
+  --line: #d0ded9;
+  --paper: #f2f7f4;
+  --green: #155c51;
+  --red: #982f28;
+  --amber: #8b5c16;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body { margin: 0 }
+header { background: #113b3e; color: white; padding: 20px 0 }
+.wrap { width: min(1120px, calc(100% - 32px)); margin: auto }
+.heading, .title-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap }
+header a { color: #e2f5ef }
+.eyebrow { color: #bce4d8; margin: 0 0 5px; font-size: .84rem; font-weight: 600 }
+h1 { margin: 0; font-size: clamp(1.65rem, 4vw, 2.35rem); letter-spacing: -.035em }
+h2 { margin: 0; font-size: 1.15rem; letter-spacing: -.015em }
+p { margin: .5rem 0 }
+a { color: #126257; text-underline-offset: .2em }
+button, input, select, textarea { font: inherit; color: inherit; border: 1px solid #afc6bd; border-radius: 7px; padding: 8px 11px; min-height: 40px; background: white }
+button { cursor: pointer; font-weight: 600 }
+button:hover:not(:disabled) { background: #e9f3ed }
+button:disabled { opacity: .5; cursor: default }
+:focus-visible { outline: 3px solid #297d72; outline-offset: 2px }
+nav { display: flex; gap: 7px; flex-wrap: wrap }
+nav [aria-pressed="true"], button[type="submit"], .mobile button { background: var(--green); color: white; border-color: var(--green) }
+nav [aria-pressed="true"]:hover, button[type="submit"]:hover:not(:disabled), .mobile button:hover:not(:disabled) { background: #11473f }
+#health { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 0; list-style: none; margin: 16px 0 }
+#health li { padding: 9px 12px; background: white; border: 1px solid var(--line); border-radius: 8px; font-size: .88rem }
+#health strong { display: block; color: var(--muted) }
+#notice { min-height: 1.4em; margin: .6rem 0; color: var(--green); font-weight: 600 }
+#notice.error, #health .error, .result.error, .badge.error { color: var(--red) }
+article { background: white; border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-bottom: 12px; min-width: 0 }
+.form-line { display: flex; gap: 9px; align-items: end; flex-wrap: wrap; margin: 12px 0 }
+.grow { flex: 1 1 250px; min-width: 0 }
+label { display: flex; flex-direction: column; gap: 4px; font-size: .9rem; color: var(--muted) }
+label > * { color: var(--ink); min-width: 0 }
+label > input[type="number"] { width: 8em }
+.run-text { font-weight: 600 }
+.metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 9px 0 0 }
+.metrics > div { border-top: 1px solid var(--line); padding: 7px 0 }
+dt, .small { color: var(--muted); font-size: .86rem }
+dd { font-size: 1.5rem; font-weight: 650; margin: 0; font-variant-numeric: tabular-nums }
+.two-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px }
+.buttons { display: flex; gap: 7px; flex-wrap: wrap }
+.queue { min-height: 116px; background: #edf5ef; border-radius: 8px; padding: 10px 12px; margin: 12px 0 }
+.queue p { overflow-wrap: anywhere; margin: .3rem 0 }
+.badge { padding: 4px 9px; background: #e7f4ee; border-radius: 6px; font-size: .85rem; color: var(--green) }
+.badge.error { background: #faece8 }
+.node-status { font-weight: 600 }
+.message { min-height: 1.4em; color: var(--muted); overflow-wrap: anywhere }
+.pair { display: flex; align-items: center; justify-content: space-between; gap: 16px }
+.pair img { max-width: 40%; height: auto; object-fit: contain }
+.table-wrap { overflow-x: auto }
+table { width: 100%; border-collapse: collapse; text-align: left; font-size: .9rem; margin-top: 10px }
+td, th { padding: 8px 9px; border-bottom: 1px solid var(--line) }
+th { background: #edf5ef; white-space: nowrap }
+.v-form { display: grid; gap: 11px; margin-top: 12px }
+.v-form button { justify-self: start }
+.result { font-weight: 600; color: var(--green) }
+.mobile .wrap { max-width: 430px }
+.mobile main { padding: 18px 0 }
+.mobile button { width: 100%; margin: 6px 0 }
+@media (max-width: 720px) {
+  .two-grid { grid-template-columns: 1fr; gap: 0 }
+  .metrics, #health { grid-template-columns: repeat(2, 1fr) }
+}
