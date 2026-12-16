@@ -1,0 +1,277 @@
+Харківський національний університет радіоелектроніки
+
+Факультет комп’ютерних наук
+
+Катедра програмної інженерії
+
+ЗВІТ
+
+до практичного завдання № 2
+
+з дисципліни «Аналіз та рефакторинґ коду»
+
+на тему «Методи рефакторингу програмного коду»
+
+Replace Record with Data Class, Remove Assignments to Parameters,
+
+Consolidate Duplicate Conditional Fragments
+
+Виконав
+
+ст. гр. ПЗПІ-24-4
+
+Соколов Артем Павлович
+
+Перевірив
+
+ст. викладач катедри ПІ
+
+Сокорчук Ігор Петрович
+
+Харків 2026
+
+1 ІСТОРІЯ ЗМІН
+
+№	Дата	Версія звіту	Опис змін
+1	16.12.2026	0.1	Підготовлено звіт, презентацію та приклади перевірки.
+
+2 ЗАВДАННЯ
+
+2.1 Мета роботи
+
+Дослідити три методи рефакторингу за Мартіном Фаулером, застосувати їх до фрагментів власного навчального проєкту та порівняти поведінку до і після зміни структури коду.
+
+2.2 Завдання роботи
+
+Для кожного методу визначити проблему вихідного коду, навести два варіанти фрагмента й пояснити результат. Сформувати контрольні випадки, підготувати презентацію, доповідь та звіт українською мовою.
+
+Використано фрагменти програмної системи моделювання стійкості мережі цивільних сповіщувачів до збоїв. Приклади виділено з лабораторних робіт № 3–5. Назви методів подано за першим виданням [1]. Таблиця автора пояснює їх відповідність прийомам другого видання [2].
+
+3 ОПИС ВИКОНАНОЇ РОБОТИ
+
+3.1 Replace Record with Data Class
+
+Вихідний фрагмент: https://github.com/NureSokolovArtem/ark-pzpi-24-4-sokolov-artem/blob/main/Lab5/pzpi-24-4-sokolov-artem-lab5/server.py#L67-L75
+
+У функції mobile_binding з ЛР № 5 прив’язку подано кортежем. Індекс 0 означає ідентифікатор прогону, індекс 1 позначає вузол, індекс 2 відповідає строку дії. Щоб зрозуміти перевірку, читач має знати порядок полів.
+
+Кортеж замінено класом MobileBinding з полями run_id, label та expires_at. Декоратор dataclass формує ініціалізатор, а параметр frozen застосовано до запису, який читається після створення [3]. Це робить перевірки строку дії та номера прогону явними. Варіанти показано на рисунках Б.3 та Б.4 і в додатку В.1.
+
+В ізольованому прикладі параметри часу й активного прогону передаються явно. Локальний BindingError відтворює коди 401 і 409. Однакові дані перевірено для чинної прив’язки, точної межі строку дії, прив’язки іншого прогону та відсутнього запису. В обох версіях збіглися значення або коди помилок.
+
+3.2 Remove Assignments to Parameters
+
+Вихідний фрагмент: https://github.com/NureSokolovArtem/ark-pzpi-24-4-sokolov-artem/blob/main/Lab4/pzpi-24-4-sokolov-artem-lab4/panel/web/app.js#L131-L142
+
+У функції send з ЛР № 4 параметр message спочатку містить повідомлення, передане викликачем. Після перезапуску вузла у цей самий параметр записується текст із фактичним інтервалом та кількістю подій у черзі.
+
+Результат вибору винесено в локальну константу displayMessage. Для перезапуску вона містить сформований текст, у решті випадків значення береться з message. Виклик відображення виконано один раз, як і в початковій функції. Приклад і результати показано на рисунках Б.5–Б.6 та в додатку В.2.
+
+В ізольованому запуску залежність io фіксує шлях запиту, команду, виведений текст і дію для повтору події. Для відновлення інтервалу, перезапуску, повтору та помилкового запиту порівняно точну послідовність викликів. Під час перезапуску обидві версії показали інтервал 4 с і чергу з однією подією.
+
+3.3 Consolidate Duplicate Conditional Fragments
+
+Вихідний фрагмент: https://github.com/NureSokolovArtem/ark-pzpi-24-4-sokolov-artem/blob/main/Lab3/pzpi-24-4-sokolov-artem-lab3/app/business.py#L31-L43
+
+У функції finalize_run з ЛР № 3 завершення за критерієм і завершення за таймаутом оновлюють ті самі поля run.finished_at та run.finish_reason. Операція оновлення повторюється, хоча причина й час у гілках різні.
+
+Умовні гілки тепер визначають локальні значення finished_at і finish_reason. Запис обох значень перенесено після умовного блока. Якщо підстави для завершення немає, функція виходить до оновлення полів. Раніше завершений прогін також залишається без змін. Скорочене порівняння наведено на рисунку Б.7, повні варіанти контрольного фрагмента подано в додатку В.3.
+
+Оскільки у перевірці вже задано зараховані події, ізольований фрагмент зосереджено на рішенні щодо завершення. У тестах перевірено виконання критерію, точну межу таймауту, незавершений прогін, одночасну наявність критерію й дедлайну та раніше завершений прогін. Пріоритет критерію і значення полів збереглися (рисунок Б.8).
+
+3.4 Результати перевірки
+
+Кожен скрипт порівнює результати двох версій і зіставляє їх з очікуваними значеннями. Код Python перевіряє повернені пари, коди помилок і стан прогону, а код JavaScript звіряє журнал викликів. Контрольні скрипти запущено окремо в Python та Node.js. Послідовність і підсумок перевірок наведено на рисунках Б.9 та Б.10.
+
+Таблиця 1 - Підсумки запуску контрольних скриптів
+
+Файл	Перевірки	Результат
+record_to_data_class.py	4	OK
+remove_parameter_assignments.mjs	4	OK
+consolidate_branches.py	5	OK
+Разом	13	Результати збіглися
+
+4 ВИСНОВКИ
+
+Клас даних робить явним зміст полів прив’язки. Локальна константа розділяє вхідне повідомлення та результат його обчислення. Спільний запис результату прогону прибирає повторення операції оновлення полів. Усі три зміни зберегли поведінку на 13 перевірених наборах даних.
+
+5 ВИКОРИСТАНІ ДЖЕРЕЛА
+
+1. Fowler M. Refactoring: Improving the Design of Existing Code. Addison-Wesley Professional, 1999. 464 p. URL: https://www.informit.com/store/refactoring-improving-the-design-of-existing-code-9780201485677 (дата звернення: 16.12.2026).
+
+2. Fowler M. Changes for the 2nd Edition of Refactoring. 2018. URL: https://martinfowler.com/articles/refactoring-2nd-changes.html (дата звернення: 16.12.2026).
+
+3. Python Software Foundation. Python Documentation. dataclasses. URL: https://docs.python.org/3/library/dataclasses.html (дата звернення: 16.12.2026).
+
+ДОДАТОК А
+
+Відеозапис
+
+Відеозапис доповіді: https://www.youtube.com/watch?v=3BUWSfzAt3A
+
+Хронологічний опис відеозапису
+
+00:00 - Вступ і тема практичного завдання
+00:42 - Фрагменти коду з лабораторних робіт № 3–5
+01:15 - Replace Record with Data Class: мобільна прив’язка
+02:59 - Remove Assignments to Parameters: повідомлення панелі
+04:28 - Consolidate Duplicate Conditional Fragments: завершення прогону
+06:02 - Як порівнювали поведінку коду до і після
+06:42 - Результати 13 перевірок
+07:24 - Висновки
+
+ДОДАТОК Б
+
+Слайди презентації
+
+Рисунок Б.1 - Методи рефакторингу програмного коду
+
+Рисунок Б.2 - Вибір фрагментів із власного навчального проєкту
+
+Рисунок Б.3 - Заміна позиційного запису класом даних
+
+Рисунок Б.4 - Результати перевірки мобільної прив’язки
+
+Рисунок Б.5 - Усунення переприсвоєння параметра message
+
+Рисунок Б.6 - Результати перевірки повідомлень панелі
+
+Рисунок Б.7 - Винесення спільної операції оновлення стану
+
+Рисунок Б.8 - Результати перевірки завершення прогону
+
+Рисунок Б.9 - Порядок порівняння поведінки програмного коду
+
+Рисунок Б.10 - Підсумки запуску трьох контрольних скриптів
+
+Рисунок Б.11 - Висновки за результатами рефакторингу
+
+Рисунок Б.12 - Використані джерела
+
+ДОДАТОК В
+
+Програмний код
+
+В.1 Replace Record with Data Class
+
+Контрольний скрипт: https://github.com/NureSokolovArtem/ark-pzpi-24-4-sokolov-artem/blob/main/Pract2/pzpi-24-4-sokolov-artem-pract2/record_to_data_class.py
+
+Код лабораторної роботи: https://github.com/NureSokolovArtem/ark-pzpi-24-4-sokolov-artem/blob/main/Lab5/pzpi-24-4-sokolov-artem-lab5/server.py#L67-L75
+
+Порівняння реалізацій. Набори даних для запуску наведено у файлі за посиланням.
+
+01  from dataclasses import dataclass
+02
+03
+04  class BindingError(Exception):
+05      pass
+06
+07
+08  @dataclass(frozen=True)
+09  class MobileBinding:
+10      run_id: int
+11      label: str
+12      expires_at: float
+13
+14
+15  def binding_before(binding, now, active_run_id):
+16      if binding is None or binding[2] <= now:
+17          raise BindingError(401, 'Missing or expired binding')
+18      if active_run_id != binding[0]:
+19          raise BindingError(409, 'Binding belongs to a different run')
+20      return active_run_id, binding[1]
+21
+22
+23  def binding_after(binding, now, active_run_id):
+24      if binding is None or binding.expires_at <= now:
+25          raise BindingError(401, 'Missing or expired binding')
+26      if active_run_id != binding.run_id:
+27          raise BindingError(409, 'Binding belongs to a different run')
+28      return active_run_id, binding.label
+
+В.2 Remove Assignments to Parameters
+
+Контрольний скрипт: https://github.com/NureSokolovArtem/ark-pzpi-24-4-sokolov-artem/blob/main/Pract2/pzpi-24-4-sokolov-artem-pract2/remove_parameter_assignments.mjs
+
+Код лабораторної роботи: https://github.com/NureSokolovArtem/ark-pzpi-24-4-sokolov-artem/blob/main/Lab4/pzpi-24-4-sokolov-artem-lab4/panel/web/app.js#L131-L142
+
+Порівняння реалізацій. Набори даних для запуску наведено у файлі за посиланням.
+
+01  import assert from 'node:assert/strict';
+02
+03  async function sendBefore(label, payload, message, io) {
+04      const result = await io.api('/nodes/' + label, payload);
+05      if (payload.op === 'replay') {
+06          io.writeReplay(label, result);
+07      }
+08      if (payload.op === 'restart') {
+09          message = 'Вузол ' + label + ': відновлено інтервал ' +
+10              result.interval_seconds + ' с і чергу (' + result.queued + ').';
+11      }
+12      io.show(message);
+13  }
+14
+15  async function sendAfter(label, payload, message, io) {
+16      const result = await io.api('/nodes/' + label, payload);
+17      if (payload.op === 'replay') {
+18          io.writeReplay(label, result);
+19      }
+20      const displayMessage = payload.op === 'restart'
+21          ? 'Вузол ' + label + ': відновлено інтервал ' +
+22              result.interval_seconds + ' с і чергу (' + result.queued + ').'
+23          : message;
+24      io.show(displayMessage);
+
+В.3 Consolidate Duplicate Conditional Fragments
+
+Контрольний скрипт: https://github.com/NureSokolovArtem/ark-pzpi-24-4-sokolov-artem/blob/main/Pract2/pzpi-24-4-sokolov-artem-pract2/consolidate_branches.py
+
+Код лабораторної роботи: https://github.com/NureSokolovArtem/ark-pzpi-24-4-sokolov-artem/blob/main/Lab3/pzpi-24-4-sokolov-artem-lab3/app/business.py#L31-L43
+
+Порівняння реалізацій. Набори даних для запуску наведено у файлі за посиланням.
+
+01  from dataclasses import dataclass
+02
+03
+04  @dataclass
+05  class Run:
+06      deadline_at: int
+07      finished_at: int | None = None
+08      finish_reason: str | None = None
+09
+10
+11  def finalize_before(run, accepted, now):
+12      if run.finished_at is not None:
+13          return
+14      required = {'received', 'confirmed'}
+15      if len(accepted) == 2 and all(
+16          required <= stages.keys() for stages in accepted
+17      ):
+18          run.finished_at = max(
+19              timestamp for stages in accepted for timestamp in stages.values()
+20          )
+21          run.finish_reason = 'criteria_met'
+22      elif now >= run.deadline_at:
+23          run.finished_at = run.deadline_at
+24          run.finish_reason = 'timeout'
+25
+26
+27  def finalize_after(run, accepted, now):
+28      if run.finished_at is not None:
+29          return
+30      required = {'received', 'confirmed'}
+31      if len(accepted) == 2 and all(
+32          required <= stages.keys() for stages in accepted
+33      ):
+34          finished_at = max(
+35              timestamp for stages in accepted for timestamp in stages.values()
+36          )
+37          finish_reason = 'criteria_met'
+38      elif now >= run.deadline_at:
+39          finished_at = run.deadline_at
+40          finish_reason = 'timeout'
+41      else:
+42          return
+43
+44      run.finished_at = finished_at
+45      run.finish_reason = finish_reason

@@ -5,6 +5,6 @@ ark-pzpi-24-4-sokolov-artem
 
 Правила оформлення програмного коду мовою PHP
 
-Методи рефакторингу коду: Split Temporary Variable, Remove Assignments to Parameters, Consolidate Duplicate Conditional Fragments
+Методи рефакторингу коду: Replace Record with Data Class, Remove Assignments to Parameters, Consolidate Duplicate Conditional Fragments
 
 Програмна система моделювання стійкості мережі цивільних сповіщувачів до збоїв
